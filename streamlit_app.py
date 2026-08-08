@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import os
-import importlib
+import pydeck as pdk
 
 # Page Configuration
 st.set_page_config(
@@ -10,64 +10,6 @@ st.set_page_config(
     page_icon="🪐",
     layout="wide",
     initial_sidebar_state="expanded",
-)
-
-# ------------------------------
-# Custom Styling (Dark Sci-Fi UI)
-# ------------------------------
-st.markdown(
-    """
-    <style>
-    .stApp {
-        background-color: #07070c;
-        color: #e2e8f0;
-        font-family: 'JetBrains Mono', 'Courier New', monospace;
-    }
-    .main .block-container {
-        padding-top: 2rem;
-        padding-bottom: 2rem;
-        max-width: 1700px;
-    }
-    .stMetric {
-        background: #0e0e16;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        padding: 12px 16px;
-        border-radius: 12px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-    }
-    .stMetric [data-testid="stMetricValue"] {
-        color: #22d3ee;
-        font-family: monospace;
-    }
-    .stMetric [data-testid="stMetricLabel"] {
-        color: #94a3b8;
-        font-size: 0.75rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-    }
-    div[data-testid="stSidebar"] {
-        background-color: #0a0a12;
-        border-right: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .badge-tag {
-        display: inline-block;
-        padding: 2px 8px;
-        border-radius: 4px;
-        font-size: 10px;
-        font-weight: bold;
-        text-transform: uppercase;
-        margin-right: 6px;
-    }
-    .card-deck {
-        background: #0e0e16;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 12px;
-        padding: 16px;
-        margin-bottom: 12px;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
 )
 
 # ------------------------------
@@ -84,7 +26,8 @@ page = st.sidebar.selectbox(
         "Visualization",
         "Logs",
         "Settings",
-        "Celestial Gravity Lab"
+        "Celestial Gravity Lab",
+        "Maps"
     ]
 )
 
@@ -194,7 +137,7 @@ def celestial_lab_page():
     st.title("🪐 JUPITER: Celestial Gravity & Galilean Moons Laboratory")
     st.caption("Interactive orbital gravity simulator with moons, missions, and astrobiology.")
 
-    # Sidebar controls already defined globally
+    # Controls
     time_scale = st.sidebar.slider("Time Warp Factor", 0.0, 3.0, 1.2, 0.1)
     jupiter_mass = st.sidebar.slider("Jupiter Mass Multiplier (M_J)", 0.5, 3.0, 1.0, 0.1)
     g_constant = st.sidebar.slider("Gravitational Constant (G)", 0.2, 2.5, 1.0, 0.1)
@@ -228,12 +171,66 @@ def celestial_lab_page():
         st.bar_chart(moons_df.set_index("Moon"))
 
     with tab3:
-        st.subheader("🚀 Historic Missions")
-        st.write("Voyager, Galileo, Juno, JUICE, Europa Clipper…")
+        st.subheader("🚀 Historic Missions & Slingshot Calculator")
         v_in = st.number_input("Inbound Speed v_in (km/s)", 1.0, 50.0, 12.0)
         u_moon = st.number_input("Moon Orbital Velocity u_moon (km/s)", 1.0, 30.0, 17.3)
         flyby_angle = st.slider("Flyby Deflection Angle (deg)", 10, 180, 60)
         rad = np.radians(flyby_angle)
         v_out = np.sqrt(v_in**2 + 4*u_moon**2*np.sin(rad/2)**2 + 4*v_in*u_moon*np.sin(rad/2))
         delta_v = v_out - v_in
-        st.success(f"Outbound Velocity = {v_out:.2f} km/s (ΔV =
+        st.success(f"Outbound Velocity = {v_out:.2f} km/s (ΔV = +{delta_v:.2f} km/s)")
+
+    with tab4:
+        st.subheader("🌌 Astrobiology & Moons")
+        st.markdown("**Io**: Volcanic, extreme radiation, low life potential.")
+        st.markdown("**Europa**: Deep ocean, high life potential.")
+        st.markdown("**Ganymede**: Magnetic field, medium life potential.")
+        st.markdown("**Callisto**: Ancient surface, low radiation, low life potential.")
+
+# ------------------------------
+# Maps Integration
+# ------------------------------
+def maps_page():
+    st.title("🗺️ Maps Integration")
+    st.caption("Visualize Earth or planetary data on interactive maps.")
+
+    # Example: Earth locations
+    df = pd.DataFrame({
+        "lat": [0.3476, 37.7749, 51.5074],   # Kampala, San Francisco, London
+        "lon": [32.5825, -122.4194, -0.1278],
+        "city": ["Kampala", "San Francisco", "London"]
+    })
+    st.map(df)
+
+    # Pydeck visualization
+    layer = pdk.Layer(
+        "ScatterplotLayer",
+        data=df,
+        get_position='[lon, lat]',
+        get_color='[200, 30, 0, 160]',
+        get_radius=50000,
+    )
+    view_state = pdk.ViewState(latitude=20, longitude=0, zoom=1)
+    st.pydeck_chart(pdk.Deck(layers=[layer], initial_view_state=view_state))
+
+# ------------------------------
+# Page Routing
+# ------------------------------
+if page == "Home":
+    home_page()
+elif page == "Data Explorer":
+    data_explorer_page()
+elif page == "Model Runner":
+    model_runner_page()
+elif page == "File Browser":
+    file_browser_page()
+elif page == "Visualization":
+    visualization_page()
+elif page == "Logs":
+    logs_page()
+elif page == "Settings":
+    settings_page()
+elif page == "Celestial Gravity Lab":
+    celestial_lab_page()
+elif page == "Maps":
+    maps_page()
