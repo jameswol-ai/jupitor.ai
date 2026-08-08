@@ -4,7 +4,7 @@
 
 This contains everything you need to run your app locally.
 
-https://jupitor.ai.studio
+https://jupiter-io.ai.studio
 
 ## Run Locally
 
