@@ -191,7 +191,7 @@ def settings_page():
     st.checkbox("Enable experimental features")
 
 # ------------------------------
-# Celestial Gravity Lab (Merged Full Features)
+# Celestial Gravity Lab
 # ------------------------------
 def celestial_lab_page():
     st.title("🪐 JUPITER: Celestial Gravity & Galilean Moons Laboratory")
@@ -238,4 +238,4 @@ def celestial_lab_page():
             {"name": "Galileo Orbiter", "agency": "NASA", "year": "1995", "desc": "First spacecraft to orbit Jupiter."},
             {"name": "Juno Mission", "agency": "NASA", "year": "2016", "desc": "Polar orbit studying Jupiter’s interior."},
             {"name": "JUICE Explorer", "agency": "ESA", "year": "2023", "desc": "Multi-flyby tour of Europa, Ganymede, Callisto."},
-            {"name": "Europa Clipper", "agency": "NASA", "year": "2024",
+            {"name": "Europa Clipper", "agency": "NASA", "year": "2024", "desc":
